@@ -20,14 +20,14 @@ def load_pdf_to_chroma():
     if not os.path.exists(pdf_path):
         print("PDF file not found!")
         return
-    
+
     reader = PdfReader(pdf_path)
-    
+
     for i, page in enumerate(reader.pages):
         text = page.extract_text()
         if text:
             collection.add(documents=[text], ids=[str(i)])
-    
+
     print("PDF content loaded into ChromaDB.")
 
 def retrieve_context(question):
@@ -41,7 +41,7 @@ def ollama_call(question):
     context = retrieve_context(question)
     print(f"RAG_DATA---------\n{context}\n-------------")
     full_prompt = f"Relevant information:\n{context}\n\nQuestion: {question}\nAnswer:"
-    
+
     response: ChatResponse = chat(model='CheatAssist', messages=[
         {'role': 'user', 'content': full_prompt}
     ])
@@ -50,18 +50,18 @@ def ollama_call(question):
 def copy_generate_notify():
     """Copies text, retrieves AI response, and sends notifications."""
     question = pyperclip.paste().strip()
-    
+
     if not question:
         return
-    
-    os.system(f"sudo -u zerone DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus notify-send 'Assist' 'Copied: {" ".join(question.split()[:4])} ' --expire-time=3000")
+
+    os.system(f"sudo -u zerone DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus notify-send 'Assist' 'Copied: {' ' .join(question.split()[:4])} ' --expire-time=3000")
 
     answer = ollama_call(question)
     pyperclip.copy(answer)
-    
+
     print(answer)
-    
-    os.system(f"sudo -u zerone DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus notify-send 'Assist' '{answer.replace("'", "")}'")
+    answer = answer.replace("'", "")
+    os.system(f"sudo -u zerone DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus notify-send 'Assist' '{answer}'")
 
 def ctrl_c_click():
     """Detects Ctrl+C and emulates a left mouse click."""
